@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Max & Ray: Eyes of the Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#00c853;--blue:#2979ff;--orange:#ff6d00;
+  --yellow:#ffd600;--purple:#7c4dff;
+  --text-dark:#1a1a2e;--muted:#8892b0;
+  --shadow-lg:0 24px 80px rgba(0,0,0,0.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:#f0f4ff;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:300;display:flex;align-items:center;gap:14px;padding:10px 24px;background:rgba(255,255,255,0.97);border-bottom:2px solid #e3e8ff;backdrop-filter:blur(20px);box-shadow:0 2px 16px rgba(41,121,255,0.1)}
+.hdr-logo{font-family:'Fredoka One',cursive;font-size:1.3rem;background:linear-gradient(90deg,#2979ff,#00c853);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;flex-shrink:0}
+.hdr-prog{flex:1;max-width:320px}
+.hdr-prog-label{font-size:0.62rem;color:var(--muted);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.hdr-bar{height:8px;background:#e3e8ff;border-radius:99px;overflow:hidden}
+.hdr-fill{height:100%;background:linear-gradient(90deg,#2979ff,#00c853);border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.hdr-badge{margin-left:auto;background:linear-gradient(135deg,#e8f5e9,#e3f2fd);border:2px solid #b2dfdb;border-radius:99px;padding:5px 14px;font-size:0.75rem;font-weight:800;color:#00695c;flex-shrink:0}
+.voice-btn{width:38px;height:38px;border-radius:50%;border:2px solid #b3e5fc;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:linear-gradient(135deg,#e3f2fd,#e8f5e9);transition:all .2s;flex-shrink:0}
+.voice-btn:hover{transform:scale(1.1);box-shadow:0 4px 14px rgba(41,121,255,0.3)}
+.voice-btn.speaking{background:linear-gradient(135deg,#fff9c4,#fff3e0);border-color:#ffd600;animation:speakPulse .5s ease-in-out infinite alternate}
+@keyframes speakPulse{from{box-shadow:0 0 0 0 rgba(255,214,0,0.5)}to{box-shadow:0 0 0 10px rgba(255,214,0,0)}}
+
+/* STAGE */
+.stage{display:flex;flex-direction:column;align-items:center;padding:24px 14px 60px}
+
+/* SCENE CARD */
+.scene-card{width:100%;max-width:940px;border-radius:28px;overflow:hidden;box-shadow:var(--shadow-lg),0 0 0 3px rgba(41,121,255,0.07);animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);background:#fff}
+@keyframes popIn{from{opacity:0;transform:scale(0.93) translateY(22px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* ══════════════════════════════════════
+   PHOTOREALISTIC SCENE BACKGROUNDS
+══════════════════════════════════════ */
+.sbg{width:100%;min-height:420px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+
+/* CITY NIGHT — photo-real night skyline */
+.sbg.city{
+  background:
+    /* Milky way haze */
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(80,60,180,0.5) 0%, transparent 60%),
+    /* ambient glow city below */
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(255,140,0,0.35) 0%, rgba(255,80,0,0.15) 40%, transparent 70%),
+    /* deep night sky */
+    linear-gradient(180deg, #020510 0%, #050c22 18%, #0a1035 35%, #0d1540 55%, #1a1a30 72%, #1e1208 88%, #280d00 100%);
+}
+/* stars layer */
+.sbg.city::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 15% 8%, rgba(255,255,240,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 18%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(2px 2px at 30% 6%, rgba(200,220,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 38% 14%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 47% 9%, rgba(255,240,200,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 16%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(2px 2px at 62% 4%, rgba(200,200,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 11%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 7%, rgba(255,255,240,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 19%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(2px 2px at 92% 5%, rgba(200,220,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 12% 28%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 32%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 42% 24%, rgba(255,240,200,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 30%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 73% 26%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 88% 22%, rgba(200,200,255,0.7) 0%, transparent 100%);
+  pointer-events:none;z-index:1;
+}
+
+/* SCHOOL — golden-hour classroom window light */
+.sbg.school{
+  background:
+    /* sunlight streaming top-right */
+    radial-gradient(ellipse 50% 70% at 88% 0%, rgba(255,220,100,0.7) 0%, rgba(255,180,60,0.3) 35%, transparent 65%),
+    /* warm ambient fill */
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,200,100,0.2) 0%, transparent 60%),
+    /* wall colour warm cream-yellow */
+    linear-gradient(180deg, #fffbf0 0%, #fff8e6 20%, #fef3d0 40%, #fde8b0 55%, #f5dfa0 70%, #ead090 82%, #d4ba78 100%);
+}
+.sbg.school::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:
+    /* sunbeam rays */
+    linear-gradient(145deg, rgba(255,230,130,0.4) 0%, transparent 30%),
+    linear-gradient(160deg, rgba(255,210,100,0.2) 0%, transparent 25%),
+    /* subtle tile floor pattern at bottom */
+    repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(200,170,100,0.15) 60px),
+    repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(200,170,100,0.1) 50px);
+  background-size: auto, auto, 60px 60px, 60px 60px;
+  pointer-events:none;
+}
+
+/* LAB — deep cyan-teal tech lab */
+.sbg.lab{
+  background:
+    /* ceiling light glow */
+    radial-gradient(ellipse 40% 30% at 50% 0%, rgba(0,200,150,0.25) 0%, transparent 60%),
+    /* side accent glow blue */
+    radial-gradient(ellipse 30% 60% at 0% 50%, rgba(0,100,200,0.2) 0%, transparent 60%),
+    /* green tech glow right */
+    radial-gradient(ellipse 25% 50% at 100% 40%, rgba(0,200,100,0.15) 0%, transparent 60%),
+    /* dark base */
+    linear-gradient(180deg, #000f08 0%, #001a10 20%, #002818 40%, #003020 55%, #002515 72%, #001a0e 88%, #000c06 100%);
+}
+.sbg.lab::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:
+    /* grid floor lines */
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,200,100,0.06) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,200,100,0.06) 40px),
+    /* scanline subtle */
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 4px);
+  pointer-events:none;
+}
+
+/* MUSEUM — warm amber gallery hall with stone texture */
+.sbg.museum{
+  background:
+    /* overhead gallery spot lights */
+    radial-gradient(ellipse 25% 50% at 25% 0%, rgba(255,220,130,0.8) 0%, rgba(255,180,80,0.4) 30%, transparent 60%),
+    radial-gradient(ellipse 25% 50% at 75% 0%, rgba(255,220,130,0.8) 0%, rgba(255,180,80,0.4) 30%, transparent 60%),
+    radial-gradient(ellipse 20% 40% at 50% 0%, rgba(255,200,100,0.5) 0%, transparent 50%),
+    /* warm stone wall */
+    linear-gradient(180deg, #2a1800 0%, #3d2200 12%, #5c3300 25%, #7a4400 38%, #8a5200 50%, #9b6010 62%, #a86a1a 72%, #b87828 82%, #c98535 90%, #d49040 100%);
+}
+.sbg.museum::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:
+    /* stone texture */
+    repeating-linear-gradient(90deg, transparent, transparent 119px, rgba(0,0,0,0.08) 120px),
+    repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(0,0,0,0.06) 80px),
+    /* marble floor bottom */
+    linear-gradient(0deg, rgba(240,220,180,0.3) 0%, transparent 30%);
+  pointer-events:none;
+}
+
+/* TEACHABLE MACHINE — bright modern white dashboard */
+.sbg.tm{
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(232,240,255,0.9) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(220,255,235,0.8) 0%, transparent 55%),
+    linear-gradient(135deg, #f0f8ff 0%, #f8fff8 40%, #fffef0 70%, #f5f0ff 100%);
+}
+
+.scene-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+
+/* CHARACTERS */
+.char-row{display:flex;justify-content:space-around;align-items:flex-end;width:100%;padding:0 40px 22px;position:relative;z-index:5}
+.char{display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .35s ease,filter .35s ease}
+.char.dim{filter:brightness(0.45) saturate(0.4);transform:scale(0.87)}
+.char.speak{transform:scale(1.1)}
+.char-bubble{width:92px;height:112px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:3.4rem;border:3px solid transparent;transition:all .3s;background:rgba(255,255,255,0.18);backdrop-filter:blur(6px);box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.char.speak .char-bubble{border-color:#ffd600;box-shadow:0 0 0 5px rgba(255,214,0,0.25),0 8px 32px rgba(0,0,0,0.3);background:rgba(255,255,255,0.28)}
+.char.speak .char-bubble::after{content:'🔊';font-size:.75rem;position:absolute;top:-10px;right:-8px;background:#ffd600;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;animation:wobble .45s ease infinite alternate}
+.char-bubble{position:relative}
+@keyframes wobble{from{transform:rotate(-10deg) scale(.88)}to{transform:rotate(10deg) scale(1.12)}}
+.char-lbl{font-size:0.68rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:99px;transition:all .3s;color:rgba(255,255,255,0.7);background:rgba(0,0,0,0.3)}
+.char.speak .char-lbl{color:#ffd600;background:rgba(0,0,0,0.5)}
+.light-scene .char-lbl{color:rgba(30,30,80,0.7);background:rgba(255,255,255,0.6)}
+.light-scene .char.speak .char-lbl{color:#1a237e;background:rgba(255,255,255,0.85)}
+
+/* NARRATION */
+.narr-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px 56px;z-index:20}
+.narr-box{background:rgba(8,8,32,0.84);border:2px solid rgba(255,255,255,0.12);border-radius:22px;padding:30px 38px;max-width:660px;backdrop-filter:blur(14px);box-shadow:0 8px 48px rgba(0,0,0,0.5)}
+.narr-box.light{background:rgba(255,255,255,0.9);border-color:rgba(41,121,255,0.2);box-shadow:0 8px 40px rgba(41,121,255,0.15)}
+.narr-text{font-size:1.28rem;font-weight:700;line-height:1.78;color:#fff;text-align:center}
+.narr-box.light .narr-text{color:#1a1a2e}
+.narr-text em{color:#69f0ae;font-style:normal;font-weight:900}
+.narr-text .hi{color:#82b1ff;font-style:normal;font-weight:900}
+.narr-box.light .narr-text em{color:#00695c}
+.narr-box.light .narr-text .hi{color:#1565c0}
+
+/* DIALOGUE */
+.dlg{margin:0 20px 22px;background:#fff;border:2px solid #e3e8ff;border-radius:18px;padding:18px 26px;z-index:10;min-height:90px;box-shadow:0 4px 22px rgba(41,121,255,0.1)}
+.dlg-speaker{font-size:0.74rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.dlg-text{font-size:1.06rem;line-height:1.7;color:var(--text-dark);min-height:40px}
+.cursor{display:inline-block;width:2.5px;height:1.1em;margin-left:2px;vertical-align:middle;animation:blink .65s steps(1) infinite;border-radius:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* CONTROLS */
+.sctrl{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-top:2px solid #f0f4ff;background:#fafbff}
+.slide-num{font-size:0.8rem;color:var(--muted);font-weight:700;background:#e8ecff;padding:4px 12px;border-radius:99px}
+
+/* BUTTONS */
+.btn{padding:11px 28px;border-radius:99px;font-weight:800;font-size:0.9rem;border:none;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s ease}
+.btn-primary{background:linear-gradient(135deg,#2979ff,#651fff);color:#fff;box-shadow:0 4px 18px rgba(41,121,255,0.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(41,121,255,0.5)}
+.btn-ghost{background:#fff;color:var(--muted);border:2px solid #e3e8ff;font-weight:700}
+.btn-ghost:hover{color:var(--blue);border-color:var(--blue)}
+.btn-green{background:linear-gradient(135deg,#00c853,#1de9b6);color:#003320;box-shadow:0 4px 18px rgba(0,200,83,0.35)}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,200,83,0.45)}
+.btn-disabled{background:#e8eaf6;color:#b0b8c8;cursor:not-allowed}
+
+/* TITLE */
+.title-screen{width:100%;max-width:940px;background:linear-gradient(160deg,#1a237e 0%,#283593 35%,#1565c0 65%,#0d47a1 100%);border-radius:28px;padding:60px 48px 52px;text-align:center;position:relative;overflow:hidden;animation:popIn .7s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 40px 120px rgba(26,35,126,0.5)}
+.title-screen::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(255,255,255,0.06) 0%,transparent 70%);pointer-events:none}
+.t-ep{display:inline-block;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.25);border-radius:99px;padding:5px 18px;font-size:0.72rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#bbdefb;margin-bottom:20px}
+.t-h1{font-family:'Fredoka One',cursive;font-size:3.6rem;line-height:1.1;margin-bottom:12px;color:#fff}
+.t-h1 .g{color:#69f0ae}.t-h1 .b{color:#82b1ff}
+.t-sub{color:#b3c7f7;font-size:1.05rem;max-width:500px;margin:0 auto 36px;line-height:1.7}
+.t-chips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:36px}
+.chip{background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 18px;font-size:0.82rem;font-weight:700;color:#fff}
+.chip b{color:#69f0ae}
+.chars-preview{display:flex;gap:28px;justify-content:center;margin-bottom:40px}
+.cp{display:flex;flex-direction:column;align-items:center;gap:7px}
+.cp-av{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;border:3px solid;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.cp-name{font-size:0.7rem;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.cp-role{font-size:0.62rem;color:rgba(255,255,255,0.5);font-weight:600}
+
+/* TASK CARD */
+.task-card{width:100%;max-width:940px;background:#fff;border-radius:28px;padding:44px 48px 40px;position:relative;overflow:hidden;animation:popIn .45s cubic-bezier(.175,.885,.32,1.275);box-shadow:var(--shadow-lg);border:3px solid #e3f2fd}
+.task-card::before{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;background:radial-gradient(circle,rgba(0,200,83,0.08) 0%,transparent 70%);border-radius:50%}
+.task-header{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.task-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0}
+.task-icon.green{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:2px solid #a5d6a7}
+.task-icon.blue{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border:2px solid #90caf9}
+.task-title{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--text-dark)}
+.task-subtitle{font-size:0.82rem;color:var(--muted);font-weight:700;margin-top:3px}
+.task-steps{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.step{display:flex;gap:16px;align-items:flex-start;padding:14px 18px;border-radius:14px;border:2.5px solid #e8eaf6;background:#f8f9ff;transition:all .2s;cursor:pointer;user-select:none}
+.step:hover{border-color:#90caf9;background:#f0f7ff;transform:translateX(4px)}
+.step.done{border-color:#a5d6a7;background:#f1f8e9}
+.step-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:900;flex-shrink:0;background:#e8eaf6;color:#5c6bc0;transition:all .2s}
+.step.done .step-num{background:linear-gradient(135deg,#00c853,#69f0ae);color:#fff;box-shadow:0 2px 8px rgba(0,200,83,0.35)}
+.step-ttl{font-size:0.93rem;font-weight:800;color:var(--text-dark);margin-bottom:3px}
+.step-desc{font-size:0.82rem;color:var(--muted);line-height:1.5}
+.step.done .step-ttl{color:#2e7d32}
+.task-gl{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #c8e6c9;border-radius:16px;padding:16px 20px;margin-bottom:24px}
+.gl-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#00c853,#1de9b6);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;box-shadow:0 4px 14px rgba(0,200,83,0.4)}
+.gl-name{font-size:0.68rem;font-weight:900;color:#1b5e20;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.gl-msg{font-size:0.88rem;color:#2e7d32;line-height:1.58;font-weight:600}
+.task-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* QUIZ */
+.quiz-screen{width:100%;max-width:940px;background:#fff;border-radius:28px;padding:44px 48px 40px;position:relative;overflow:hidden;animation:popIn .45s cubic-bezier(.175,.885,.32,1.275);box-shadow:var(--shadow-lg);border:3px solid #ede7f6}
+.quiz-screen::before{content:'';position:absolute;top:-70px;left:-70px;width:220px;height:220px;background:radial-gradient(circle,rgba(124,77,255,0.08) 0%,transparent 70%);border-radius:50%}
+.quiz-badge{display:inline-flex;gap:8px;align-items:center;background:#ede7f6;border:2px solid #d1c4e9;border-radius:99px;padding:6px 16px;font-size:0.73rem;font-weight:800;color:#512da8;letter-spacing:1px;margin-bottom:16px}
+.quiz-q{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--text-dark);text-align:center;line-height:1.35;max-width:620px;margin:0 auto 26px}
+.quiz-opts{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.qopt{padding:15px 22px;border-radius:14px;border:2.5px solid #e8eaf6;background:#fafbff;font-size:0.98rem;font-weight:700;color:#3a3a6c;cursor:pointer;transition:all .2s;text-align:left;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:14px}
+.qopt:hover{border-color:#7c4dff;background:#f3efff;color:#4a148c;transform:translateX(5px)}
+.qopt.sel{border-color:#7c4dff;background:#ede7f6;color:#4a148c}
+.qopt.correct{border-color:#00c853;background:#e8f5e9;color:#1b5e20}
+.qopt.wrong{border-color:#ff1744;background:#fce4ec;color:#880e4f}
+.qopt-dot{width:30px;height:30px;border-radius:50%;background:#e8eaf6;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;flex-shrink:0;transition:all .2s}
+.qopt.sel .qopt-dot{background:#7c4dff;color:#fff}
+.qopt.correct .qopt-dot{background:#00c853;color:#fff}
+.qopt.wrong .qopt-dot{background:#ff1744;color:#fff}
+.quiz-explain{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #a5d6a7;border-radius:14px;padding:15px 20px;font-size:.9rem;color:#2e7d32;font-weight:700;line-height:1.55;margin-bottom:22px}
+.quiz-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* END */
+.end-screen{width:100%;max-width:940px;background:linear-gradient(160deg,#1a237e,#283593,#0d47a1);border-radius:28px;padding:64px 40px;text-align:center;color:#fff;animation:popIn .6s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 40px 120px rgba(26,35,126,0.5)}
+.end-trophy{font-size:4.5rem;display:inline-block;animation:bounce 2s ease-in-out infinite;margin-bottom:18px}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-14px) rotate(5deg)}}
+.end-h1{font-family:'Fredoka One',cursive;font-size:3rem;margin-bottom:10px}
+.end-h1 span{color:#69f0ae}
+.end-sub{color:#b3c7f7;font-size:1.05rem;max-width:480px;margin:0 auto 32px;line-height:1.7}
+.end-cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.end-card{background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);border-radius:16px;padding:18px 24px;text-align:left;min-width:180px}
+.end-ct{font-size:.68rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:7px}
+.end-cv{font-size:1.05rem;font-weight:800;color:#69f0ae}
+.end-gl{background:rgba(0,200,83,0.12);border:2px solid rgba(0,200,83,0.3);border-radius:16px;padding:20px 24px;max-width:520px;margin:0 auto 36px}
+
+/* ══════════════════════════════════════
+   TEACHABLE MACHINE EMBEDDED PANEL
+══════════════════════════════════════ */
+.tm-panel{
+  width:100%;max-width:940px;
+  background:#fff;
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:var(--shadow-lg),0 0 0 3px rgba(0,200,83,0.12);
+  animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);
+  border:3px solid #c8e6c9;
+}
+/* top instruction bar */
+.tm-topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 22px;
+  background:linear-gradient(135deg,#e8f5e9,#f1fff6);
+  border-bottom:2px solid #c8e6c9;
+  flex-wrap:wrap;
+}
+.tm-topbar-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tm-prof{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#00c853,#1de9b6);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;box-shadow:0 3px 10px rgba(0,200,83,0.4)}
+.tm-instr{flex:1;min-width:0}
+.tm-instr-title{font-family:'Fredoka One',cursive;font-size:1.05rem;color:#1b5e20}
+.tm-instr-sub{font-size:0.78rem;color:#2e7d32;font-weight:600;line-height:1.4}
+.tm-status{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tm-status-dot{width:10px;height:10px;border-radius:50%;background:#e0e0e0;transition:background .4s}
+.tm-status-dot.active{background:#00c853;box-shadow:0 0 8px rgba(0,200,83,0.6);animation:dotPulse 1.2s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.tm-status-lbl{font-size:0.72rem;font-weight:800;color:#2e7d32;letter-spacing:.5px}
+
+/* checklist above iframe */
+.tm-checklist{
+  display:flex;gap:8px;padding:12px 20px;
+  background:#f8fff8;border-bottom:1px solid #e8f5e9;
+  flex-wrap:wrap;
+  overflow-x:auto;
+}
+.tm-check{
+  display:flex;align-items:center;gap:6px;
+  background:#fff;border:2px solid #e8eaf6;
+  border-radius:99px;padding:5px 14px;
+  font-size:0.76rem;font-weight:800;color:#5c6bc0;
+  cursor:pointer;transition:all .2s;user-select:none;white-space:nowrap;
+}
+.tm-check:hover{border-color:#a5d6a7;background:#f0fff4}
+.tm-check.done{border-color:#00c853;background:#e8f5e9;color:#1b5e20}
+.tm-check-circle{width:18px;height:18px;border-radius:50%;border:2px solid #c5cae9;display:flex;align-items:center;justify-content:center;font-size:.65rem;transition:all .2s;flex-shrink:0}
+.tm-check.done .tm-check-circle{background:#00c853;border-color:#00c853;color:#fff}
+
+/* ── SIDE-BY-SIDE WORK AREA ── */
+.tm-workspace{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  min-height:480px;border-top:2px solid #e8f5e9;
+}
+@media(max-width:720px){.tm-workspace{grid-template-columns:1fr}}
+
+/* LEFT: step guide */
+.tm-guide{
+  padding:24px 26px;
+  background:linear-gradient(160deg,#f8fff8,#f0f8ff);
+  border-right:2px solid #e8f5e9;
+  display:flex;flex-direction:column;gap:0;
+}
+.tm-guide-title{
+  font-family:'Fredoka One',cursive;font-size:1.1rem;color:#1b5e20;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.tm-steps-list{display:flex;flex-direction:column;gap:10px}
+.tm-step-item{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:11px 14px;border-radius:12px;
+  background:#fff;border:2px solid #e8eaf6;transition:all .2s;
+}
+.tm-step-item.highlight{border-color:#a5d6a7;background:#f1fdf4;box-shadow:0 2px 12px rgba(0,200,83,0.12)}
+.tm-step-num{
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:2px solid #a5d6a7;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:900;color:#2e7d32;flex-shrink:0;
+}
+.tm-step-ttl{font-size:.87rem;font-weight:800;color:#1a1a2e;margin-bottom:2px}
+.tm-step-desc{font-size:.75rem;color:#78909c;line-height:1.45}
+.tm-step-item.highlight .tm-step-ttl{color:#1b5e20}
+
+/* RIGHT: launch zone */
+.tm-launch{
+  padding:32px 28px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;text-align:center;
+}
+.tm-launch-icon{
+  width:88px;height:88px;border-radius:50%;
+  background:linear-gradient(135deg,#e8f5e9,#e3f2fd);
+  border:3px solid #a5d6a7;
+  display:flex;align-items:center;justify-content:center;font-size:2.8rem;
+  box-shadow:0 8px 28px rgba(0,200,83,0.2);
+  animation:iconFloat 3s ease-in-out infinite;
+}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tm-launch-title{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#1a1a2e}
+.tm-launch-sub{font-size:.84rem;color:#78909c;max-width:240px;line-height:1.55;font-weight:600}
+.tm-open-btn{
+  background:linear-gradient(135deg,#00c853,#00e676);
+  color:#003d14;font-weight:900;font-size:1rem;
+  padding:14px 30px;border-radius:99px;border:none;cursor:pointer;
+  font-family:'Nunito',sans-serif;
+  box-shadow:0 6px 24px rgba(0,200,83,0.45);
+  transition:all .25s;
+  display:flex;align-items:center;gap:10px;
+}
+.tm-open-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 36px rgba(0,200,83,0.55)}
+.tm-launched-info{
+  background:linear-gradient(135deg,#e8f5e9,#e3f2fd);
+  border:2px solid #a5d6a7;border-radius:14px;
+  padding:14px 18px;text-align:left;width:100%;
+}
+.tm-launched-title{font-size:.7rem;font-weight:900;color:#1b5e20;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.tm-launched-body{font-size:.81rem;color:#2e7d32;font-weight:600;line-height:1.5}
+.tm-reopen-btn{
+  background:transparent;border:2px solid #a5d6a7;color:#2e7d32;
+  padding:8px 18px;border-radius:99px;font-weight:800;font-size:.8rem;
+  cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;
+  display:flex;align-items:center;gap:6px;
+}
+.tm-reopen-btn:hover{background:#e8f5e9;border-color:#00c853}
+
+/* bottom action bar */
+.tm-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;
+  background:#fafbff;
+  border-top:2px solid #e8f5e9;
+  flex-wrap:wrap;gap:10px;
+}
+.tm-bottom-hint{font-size:.8rem;color:#78909c;font-weight:600;display:flex;align-items:center;gap:6px}
+.tm-continue-btn{
+  background:linear-gradient(135deg,#00c853,#1de9b6);
+  color:#003320;font-weight:900;font-size:.95rem;
+  padding:12px 32px;border-radius:99px;border:none;cursor:pointer;
+  font-family:'Nunito',sans-serif;
+  box-shadow:0 4px 18px rgba(0,200,83,0.4);
+  transition:all .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.tm-continue-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,200,83,0.5)}
+.tm-continue-btn:disabled{background:#e0e0e0;color:#aaa;box-shadow:none;cursor:not-allowed;transform:none}
+
+/* confirm modal */
+.tm-modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .2s ease;
+  backdrop-filter:blur(4px);
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.tm-modal{
+  background:#fff;border-radius:24px;
+  padding:40px 36px;max-width:460px;width:90%;
+  text-align:center;
+  box-shadow:0 32px 100px rgba(0,0,0,.35);
+  animation:popIn .3s cubic-bezier(.175,.885,.32,1.275);
+  border:3px solid #c8e6c9;
+}
+.tm-modal-icon{font-size:3.2rem;margin-bottom:14px}
+.tm-modal-title{font-family:'Fredoka One',cursive;font-size:1.55rem;color:#1b5e20;margin-bottom:10px}
+.tm-modal-sub{font-size:.92rem;color:#5c6bc0;line-height:1.6;margin-bottom:28px}
+.tm-modal-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+@media(max-width:640px){
+  .tm-iframe-wrap{height:480px}
+  .tm-topbar{padding:10px 14px}
+  .tm-checklist{padding:10px 14px}
+  .tm-bottom{padding:12px 14px}
+}
+  .t-h1{font-size:2.4rem}
+  .char-row{padding:0 12px 14px}
+  .char-bubble{width:66px;height:82px;font-size:2.2rem}
+  .task-card,.quiz-screen{padding:28px 20px}
+  .narr-text{font-size:1rem}
+  .hdr-badge{display:none}
+  .title-screen{padding:40px 24px 36px}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">MAX &amp; RAY ⚡</div>
+  <div class="hdr-prog">
+    <div class="hdr-prog-label">Mission Progress</div>
+    <div class="hdr-bar"><div class="hdr-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+  <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Toggle voice">🔊</button>
+  <div class="hdr-badge">🤖 AI Vision Quest</div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// VOICE ENGINE — Natural, warm, non-robotic
+// Uses best available voices + SSML-style tricks
+// MAX = girl (higher, bright)  RAY = boy (mid, warm)
+// ═══════════════════════════════════════════════
+let voiceOn = true;
+let speaking = false;
+let synthTimer = null;
+
+const VOICE_PREFS = {
+  // MAX: 14yr girl — bright, energetic, curious
+  max:  { pitchMult:1.25, rate:1.08, keywords:['female','samantha','karen','google uk english female','victoria','moira','fiona','zira'] },
+  // RAY: 14yr boy — warm, mid-range, confident
+  ray:  { pitchMult:0.95, rate:1.05, keywords:['male','daniel','alex','google uk english male','tom','reed','fred'] },
+  // PROF: AI bot — measured, slightly deep, deliberate
+  prof: { pitchMult:0.78, rate:0.88, keywords:['daniel','tom','alex','google uk english male','reed','fred','ralph'] },
+  // Narrator — warm, storyteller
+  narr: { pitchMult:1.0,  rate:0.94, keywords:['samantha','karen','google us english','victoria','ava'] },
+};
+
+function getBestVoice(charId) {
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  const prefs = VOICE_PREFS[charId];
+  const en = voices.filter(v => v.lang.startsWith('en'));
+  // try to find by name keyword preference
+  for (const kw of prefs.keywords) {
+    const found = en.find(v => v.name.toLowerCase().includes(kw));
+    if (found) return found;
+  }
+  // fallback: pick female or male heuristic
+  const isFemale = charId === 'max' || charId === 'narr';
+  const femVoices = en.filter(v => /female|samantha|karen|victoria|ava|moira|fiona|zira/i.test(v.name));
+  const malVoices = en.filter(v => /male|daniel|tom|alex|reed|fred|ralph/i.test(v.name));
+  if (isFemale && femVoices.length) return femVoices[0];
+  if (!isFemale && malVoices.length) return malVoices[0];
+  return en[isFemale ? 0 : Math.min(1, en.length-1)] || voices[0];
+}
+
+function stopSpeech() {
+  speechSynthesis.cancel();
+  speaking = false;
+  clearTimeout(synthTimer);
+  document.getElementById('voiceBtn').classList.remove('speaking');
+}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const btn = document.getElementById('voiceBtn');
+  if (!voiceOn) { stopSpeech(); btn.textContent='🔇'; btn.style.opacity='.55'; }
+  else { btn.textContent='🔊'; btn.style.opacity='1'; }
+}
+
+function speakText(rawText, charId) {
+  if (!voiceOn) return;
+  stopSpeech();
+
+  // strip HTML, clean up for natural speech
+  let text = rawText
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g,'and').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/→/g,' then ').replace(/—/g,', ').replace(/…/g,'... ')
+    .replace(/teachablemachine\.withgoogle\.com/gi,'Teachable Machine dot withgoogle dot com')
+    .replace(/Tensorflow\.js/gi,'TensorFlow dot js')
+    .replace(/94\.2%/g,'ninety-four point two percent')
+    .replace(/97%/g,'ninety-seven percent')
+    .replace(/85%/g,'eighty-five percent')
+    .replace(/60%/g,'sixty percent')
+    .replace(/50\+/g,'fifty or more')
+    .replace(/≥\s*50/g,'at least fifty')
+    .replace(/⚡/g,'').replace(/✅/g,'').replace(/🌿/g,'').replace(/🤖/g,'').replace(/[^\x00-\x7F]/g,' ')
+    .trim();
+  if (!text) return;
+
+  // Chrome keepalive hack (speech synthesis bugfix)
+  const keepAlive = setInterval(() => { if (!speaking) clearInterval(keepAlive); }, 5000);
+
+  const utter = new SpeechSynthesisUtterance(text);
+  const prefs = VOICE_PREFS[charId] || VOICE_PREFS.narr;
+  utter.rate = prefs.rate;
+
+  // load voices with retry
+  const trySpeak = () => {
+    const v = getBestVoice(charId);
+    if (v) utter.voice = v;
+
+    // pitch: clamp between 0.5–2.0
+    utter.pitch = Math.max(0.5, Math.min(2.0, prefs.pitchMult));
+    utter.volume = 0.95;
+
+    const btn = document.getElementById('voiceBtn');
+    btn.classList.add('speaking');
+    speaking = true;
+    utter.onend = () => { speaking = false; btn.classList.remove('speaking'); clearInterval(keepAlive); };
+    utter.onerror = () => { speaking = false; btn.classList.remove('speaking'); clearInterval(keepAlive); };
+    speechSynthesis.speak(utter);
+  };
+
+  // wait for voices if not yet loaded
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.addEventListener('voiceschanged', trySpeak, { once: true });
+  } else {
+    trySpeak();
+  }
+}
+
+// ═════════════════════════════
+// CHARACTERS
+// ═════════════════════════════
+const C = {
+  max:  { name:'MAX',  emoji:'👧🏻', color:'#c62828', bg:'rgba(198,40,40,0.1)' },   // girl
+  ray:  { name:'RAY',  emoji:'👦🏾', color:'#1565c0', bg:'rgba(21,101,192,0.1)' }, // boy
+  prof: { name:'PROF. GREENLINE', emoji:'🤖', color:'#00695c', bg:'rgba(0,105,92,0.1)' },
+};
+
+// ═════════════════════════════
+// SLIDES — story unchanged
+// ═════════════════════════════
+const SLIDES = [
+  {type:'title'},
+
+  {type:'narr',scene:'city',
+   text:'In the coastal city of <em>Lumina</em>, every street lamp, every door, every vending machine runs on <hi>AI Vision</hi> — cameras that recognise people, objects, and gestures.'},
+
+  {type:'narr',scene:'museum',
+   text:'But one morning… <em>every AI camera in the city goes blind.</em> The museum\'s security fails. Rare artefacts are stolen. The police have no footage. No leads.'},
+
+  {type:'dlg',scene:'school',active:'max',speaker:'max',
+   text:"Ray, did you hear?! The AI Vision system crashed. The city council is PANICKING. They need a working model by Friday — or the museum stays closed forever."},
+
+  {type:'dlg',scene:'school',active:'ray',speaker:'ray',
+   text:"But that system was built by engineers! How are two 14-year-olds supposed to fix an AI? We don't even know where to start."},
+
+  {type:'dlg',scene:'school',active:'prof',speaker:'prof',
+   text:"INITIALISING... Hello, Max. Hello, Ray. I am PROF. GREENLINE — your AI Learning Companion. I believe you two can rebuild this. I will guide every step."},
+
+  {type:'dlg',scene:'school',active:'max',speaker:'max',
+   text:"Prof. Greenline?! You're the lab's AI bot? How do we even begin building an image recognition model?"},
+
+  {type:'dlg',scene:'school',active:'prof',speaker:'prof',
+   text:"Simple. We use Teachable Machine — a free tool by Google. You teach it to recognise objects by showing it examples. No coding needed to start. Only curiosity."},
+
+  {type:'quiz',badge:'🧠 Concept Check',
+   q:'What does an "image recognition model" actually do?',
+   opts:['It takes photos and stores them in a folder','It learns from example images and identifies what it sees in new images','It converts images into text files','It edits and filters photos automatically'],
+   correct:1,
+   explain:'An image recognition model is trained on labelled examples. When shown a new image, it identifies what class or category it belongs to — like a cat, a dog, or in our case, a stolen artefact.'},
+
+  {type:'narr',scene:'lab',
+   text:'Max and Ray rushed to the school\'s <em>AI Lab</em>. Prof. Greenline pulled up a glowing holographic screen — <hi>Teachable Machine</hi> was already open.'},
+
+  {type:'dlg',scene:'lab',active:'prof',speaker:'prof',
+   text:"Step one: open teachablemachine.withgoogle.com. Choose 'Image Project' → 'Standard Image Model'. This is where we'll train your AI."},
+
+  {type:'dlg',scene:'lab',active:'ray',speaker:'ray',
+   text:"I see 'Class 1' and 'Class 2' — what are these classes? Is that like... school classes?"},
+
+  {type:'dlg',scene:'lab',active:'prof',speaker:'prof',
+   text:"Ha! Almost! A 'class' in machine learning is a category. For our mission, we need 3 classes: 'Ancient Vase', 'Golden Crown', and 'Stone Tablet' — the three stolen artefacts."},
+
+  {type:'dlg',scene:'lab',active:'max',speaker:'max',
+   text:"So we rename the classes and then… just show it pictures? That's how it LEARNS?!"},
+
+  {type:'dlg',scene:'lab',active:'prof',speaker:'prof',
+   text:"Precisely. You collect training data — at least 50 images per class, different angles, lighting conditions. The more variety, the smarter your model becomes. Quality of data equals quality of AI."},
+
+  {type:'quiz',badge:'🔬 Training Data',
+   q:'Why should you take photos from DIFFERENT angles and lighting when training an image model?',
+   opts:['To make the photo album look nice','So the model learns to recognise an object in any real-world condition, not just one perfect photo','Because Teachable Machine only accepts certain file types','To increase the file size of the model'],
+   correct:1,
+   explain:'A model only learns from what it sees. If you only show it one angle, it gets confused in real life. Diverse training data makes the model robust and reliable — this is called generalisation.'},
+
+  {type:'tm', stepNum:1,
+   title:'Mission Step 1 — Collect Your Training Data',
+   subtitle:'Teachable Machine is open below — start building your AI!',
+   intro:"Alright recruits — click the green button to open Teachable Machine in a new tab. Follow the guide on the left step by step, then come back and tick each checkpoint. I'll be right here!",
+   steps:[
+     {t:'Go to Teachable Machine', d:'Click the green button → it opens in a new tab automatically'},
+     {t:'Start an Image Project', d:'Click "Get Started" → "Image Project" → "Standard Image Model"'},
+     {t:'Create 3 Classes', d:'Rename Class 1 → "Vase", Class 2 → "Crown", Class 3 → "Tablet"'},
+     {t:'Record 50+ images each', d:'Use your webcam — vary the angle, distance and background for each object'},
+     {t:'Check your data bars', d:'Each class bar should show 50+ samples before moving on'},
+   ],
+   checks:[
+     {id:'c1a', label:'Opened Image Project'},
+     {id:'c1b', label:'Created 3 Classes'},
+     {id:'c1c', label:'50+ images — Class 1'},
+     {id:'c1d', label:'50+ images — Class 2'},
+     {id:'c1e', label:'50+ images — Class 3'},
+   ],
+   gl:'Your model is ONLY as smart as the data you give it! Collect lots of varied images — different angles, lighting conditions, distances. The more variety, the smarter your AI becomes.'},
+
+  {type:'dlg',scene:'lab',active:'ray',speaker:'ray',
+   text:"OK I have 80 images of the vase and 65 of the crown. But Max only has 12 for the tablet. Will that cause problems?"},
+
+  {type:'dlg',scene:'lab',active:'prof',speaker:'prof',
+   text:"Sharp observation, Ray! Yes — imbalanced data is a real problem. If one class has far fewer examples, the AI gets biased. It starts guessing that class less. Balance is everything."},
+
+  {type:'dlg',scene:'lab',active:'max',speaker:'max',
+   text:"Got it! I'll take 70 more tablet photos. Prof, what happens AFTER we collect data? How does the AI actually learn?"},
+
+  {type:'dlg',scene:'lab',active:'prof',speaker:'prof',
+   text:"It trains! The algorithm looks at thousands of tiny patterns — edges, colours, shapes — across all your images. It builds internal rules. Click 'Train Model' and watch the magic."},
+
+  {type:'quiz',badge:'⚡ Machine Learning',
+   q:'What does the "Train Model" button in Teachable Machine actually do?',
+   opts:['It uploads your images to the internet','It sends your images to a human expert for labelling','It runs a learning algorithm that finds patterns in your images to build a classifier','It tests your model without teaching it anything'],
+   correct:2,
+   explain:'Training runs a neural network algorithm that adjusts thousands of internal parameters to find patterns in your labelled data. The result is a model that can classify new images it has never seen before.'},
+
+  {type:'tm', stepNum:2,
+   title:'Mission Step 2 — Train & Test Your Model',
+   subtitle:'Hit Train Model and watch your AI learn — then test it live!',
+   intro:"This is the moment of truth! Switch to your Teachable Machine tab, click Train Model, then test it with your webcam. Watch those confidence scores. Come back and tick each step as you finish it!",
+   steps:[
+     {t:'Click "Train Model"', d:'Wait 30–60 seconds for training to complete — watch the accuracy bar climb'},
+     {t:'Test with your webcam', d:'Point your camera at each object — does the model recognise it correctly?'},
+     {t:'Check confidence scores', d:'Aim for 85%+ confidence. Below 60%? You need more training images'},
+     {t:'Improve if needed', d:'Add more images to weak classes → retrain → retest until satisfied'},
+     {t:'Export your model', d:'Click "Export Model" → "Tensorflow.js" to save your trained AI'},
+   ],
+   checks:[
+     {id:'c2a', label:'Clicked "Train Model"'},
+     {id:'c2b', label:'Tested with webcam'},
+     {id:'c2c', label:'Confidence 85%+'},
+     {id:'c2d', label:'Re-trained if needed'},
+     {id:'c2e', label:'Exported the model'},
+   ],
+   gl:'Testing is not failure — it is SCIENCE! Every wrong prediction tells you what the model needs to learn next. If confused, add more varied images and re-train. You are now real AI researchers!'},
+
+  {type:'narr',scene:'tm',
+   text:'After two hours of training, testing, and re-training — the accuracy bar hit <em>94%</em>. Max and Ray had built a working image recognition AI.'},
+
+  {type:'dlg',scene:'lab',active:'ray',speaker:'ray',
+   text:"Prof. Greenline! It recognised the crown perfectly — even when I rotated it upside down! The confidence score was 97%!"},
+
+  {type:'dlg',scene:'lab',active:'prof',speaker:'prof',
+   text:"Excellent! Now — export your model. Click 'Export Model' then 'Tensorflow.js'. This creates a shareable AI that can run in any browser. You can embed it in a website!"},
+
+  {type:'dlg',scene:'lab',active:'max',speaker:'max',
+   text:"We just built a working AI in one afternoon. And I actually UNDERSTAND how it works now — training data, classes, confidence scores… this is incredible."},
+
+  {type:'quiz',badge:'🏆 Final Challenge',
+   q:'Your model keeps confusing "Vase" with "Crown". What is the BEST fix?',
+   opts:['Delete the Crown class and only keep Vase','Add more diverse training images of both Vase and Crown, especially in similar conditions','Train the model fewer times so it does not get confused','Switch to a text recognition model instead'],
+   correct:1,
+   explain:'When a model confuses two classes, it means it has not learned enough distinguishing features. The best fix is always more diverse, high-quality training data — not less training.'},
+
+  {type:'narr',scene:'museum',
+   text:'Max and Ray uploaded their model to the museum\'s security portal. Within minutes, the AI identified <em>all three stolen artefacts</em> in CCTV footage — and the thief was caught.'},
+
+  {type:'dlg',scene:'city',active:'prof',speaker:'prof',
+   text:"You did it. You didn't just fix a camera system — you learned the entire pipeline of machine learning: data, then training, then testing, then deployment. That is the real lesson."},
+
+  {type:'end'},
+];
+
+// ═════════════════════════════
+// STATE & RENDER
+// ═════════════════════════════
+let cur = 0, qState = {};
+const stage = document.getElementById('stage');
+
+function render() {
+  stopSpeech();
+  const s = SLIDES[cur];
+  stage.innerHTML = '';
+  document.getElementById('progFill').style.width = Math.round(cur/(SLIDES.length-1)*100)+'%';
+  if      (s.type==='title') renderTitle();
+  else if (s.type==='narr')  renderNarr(s);
+  else if (s.type==='dlg')   renderDlg(s);
+  else if (s.type==='quiz')  renderQuiz(s);
+  else if (s.type==='task')  renderTask(s);
+  else if (s.type==='tm')    renderTM(s);
+  else if (s.type==='end')   renderEnd();
+}
+
+// ── TITLE ──
+function renderTitle() {
+  const stars = Array.from({length:55},()=>{
+    const x=(Math.random()*900).toFixed(1), y=(Math.random()*440).toFixed(1);
+    const r=(Math.random()*2+0.4).toFixed(1), op=(Math.random()*0.7+0.2).toFixed(2);
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${Math.random()>.4?'#fff':'#69f0ae'}" opacity="${op}"/>`;
+  }).join('');
+  stage.innerHTML = `
+  <div class="title-screen">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 900 440">${stars}</svg>
+    <div class="t-ep">Episode 1 · Grades 7–12 · AI Image Recognition</div>
+    <h1 class="t-h1"><span class="g">MAX &amp; RAY:</span><br><span class="b">Eyes of the Machine</span></h1>
+    <p class="t-sub">A city's AI goes blind. A heist unfolds. Two students and one glowing robot must rebuild the vision system — using <strong style="color:#69f0ae">Teachable Machine</strong>.</p>
+    <div class="chars-preview">
+      <div class="cp">
+        <div class="cp-av" style="border-color:#ef9a9a;background:rgba(239,154,154,0.2)">👧🏻</div>
+        <div class="cp-name" style="color:#ef9a9a">Max</div>
+        <div class="cp-role">Curious Coder · Girl</div>
+      </div>
+      <div class="cp">
+        <div class="cp-av" style="border-color:#69f0ae;background:rgba(105,240,174,0.15);box-shadow:0 0 22px rgba(105,240,174,0.4)">🤖</div>
+        <div class="cp-name" style="color:#69f0ae">Prof. Greenline</div>
+        <div class="cp-role">AI Lab Bot</div>
+      </div>
+      <div class="cp">
+        <div class="cp-av" style="border-color:#82b1ff;background:rgba(130,177,255,0.2)">👦🏾</div>
+        <div class="cp-name" style="color:#82b1ff">Ray</div>
+        <div class="cp-role">Creative Thinker · Boy</div>
+      </div>
+    </div>
+    <div class="t-chips">
+      <div class="chip">🎯 Topic: <b>AI Image Recognition</b></div>
+      <div class="chip">🛠 Tool: <b>Teachable Machine</b></div>
+      <div class="chip">📖 Slides: <b>${SLIDES.length}</b></div>
+      <div class="chip">🧩 Quizzes: <b>4</b></div>
+    </div>
+    <button class="btn btn-green" style="font-size:1rem;padding:14px 42px" onclick="go(1)">▶ Start Mission</button>
+  </div>`;
+  speakText("Welcome to Max and Ray: Eyes of the Machine! A city's AI goes blind, a heist unfolds, and two students must save the day using Teachable Machine. Are you ready to begin?", 'narr');
+}
+
+// ── NARRATION ──
+function renderNarr(s) {
+  const light = s.scene==='school'||s.scene==='tm';
+  stage.innerHTML = `
+  <div class="scene-card">
+    <div class="sbg ${s.scene}" style="min-height:420px">
+      ${sceneDecor(s.scene)}
+      <div class="narr-overlay">
+        <div class="narr-box${light?' light':''}">
+          <div class="narr-text">${s.text}</div>
+        </div>
+      </div>
+    </div>
+    <div class="sctrl">
+      <button class="btn btn-ghost" onclick="go(${cur-1})">← Back</button>
+      <span class="slide-num">${cur} / ${SLIDES.length-1}</span>
+      <button class="btn btn-primary" onclick="go(${cur+1})">Continue →</button>
+    </div>
+  </div>`;
+  speakText(s.text, 'narr');
+}
+
+// ── DIALOGUE ──
+function renderDlg(s) {
+  const ch = C[s.speaker];
+  const sc = s.scene||'school';
+  const light = sc==='school';
+  const showProf = true;
+  stage.innerHTML = `
+  <div class="scene-card">
+    <div class="sbg ${sc}${light?' light-scene':''}" style="min-height:360px">
+      ${sceneDecor(sc)}
+      <div class="char-row${light?' light-scene':''}">
+        ${charEl('prof', s.active==='prof')}
+        ${charEl('max',  s.active==='max')}
+        ${charEl('ray',  s.active==='ray')}
+      </div>
+    </div>
+    <div class="dlg">
+      <div class="dlg-speaker" style="color:${ch.color}">${ch.name}</div>
+      <div class="dlg-text" id="dtxt"></div>
+    </div>
+    <div class="sctrl">
+      <button class="btn btn-ghost" onclick="go(${cur-1})">← Back</button>
+      <span class="slide-num">${cur} / ${SLIDES.length-1}</span>
+      <button class="btn btn-primary" onclick="go(${cur+1})">Next →</button>
+    </div>
+  </div>`;
+  typeText('dtxt', s.text, ch.color);
+  speakText(s.text, s.speaker);
+}
+
+function charEl(id, active) {
+  const c = C[id];
+  return `<div class="char ${active?'speak':'dim'}">
+    <div class="char-bubble">${c.emoji}</div>
+    <div class="char-lbl">${c.name}</div>
+  </div>`;
+}
+
+// ── TASK ──
+function renderTask(s) {
+  stage.innerHTML = `
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon ${s.iconClass}">${s.icon}</div>
+      <div><div class="task-title">${s.title}</div><div class="task-subtitle">${s.subtitle}</div></div>
+    </div>
+    <div class="task-steps">${s.steps.map((st,i)=>`
+      <div class="step" id="stp${i}" onclick="markStep(${i})">
+        <div class="step-num" id="sn${i}">${i+1}</div>
+        <div><div class="step-ttl">${st.t}</div><div class="step-desc">${st.d}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="task-gl">
+      <div class="gl-av">🤖</div>
+      <div><div class="gl-name">Prof. Greenline says</div><div class="gl-msg">${s.gl}</div></div>
+    </div>
+    <div class="task-btns">
+      <button class="btn btn-ghost" onclick="go(${cur-1})">← Back</button>
+      <button class="btn btn-green" onclick="go(${cur+1})">Done! Continue →</button>
+    </div>
+  </div>`;
+  speakText(s.title + '. ' + s.steps.map(st=>st.t+'. '+st.d).join('. ') + '. ' + s.gl, 'prof');
+}
+
+function markStep(i) {
+  const el=document.getElementById('stp'+i);
+  el?.classList.toggle('done');
+  const n=document.getElementById('sn'+i);
+  if(n) n.textContent = el.classList.contains('done')?'✓':(i+1);
+}
+
+// ── TEACHABLE MACHINE LAUNCHER (side-by-side) ──
+let tmChecks = {};
+let tmLaunched = {}; // tracks if TM was opened per slide
+
+function renderTM(s) {
+  if (!tmChecks[cur]) tmChecks[cur] = {};
+  const checks = tmChecks[cur];
+  const launched = !!tmLaunched[cur];
+  const allDone = s.checks.every(c => !!checks[c.id]);
+  const doneCount = s.checks.filter(c => !!checks[c.id]).length;
+
+  // Build step guide items — highlight the first undone step
+  const firstUndone = s.steps ? s.steps.findIndex((_,i) => !checks['s'+cur+'_'+i]) : -1;
+  const stepsHtml = (s.steps||[]).map((st,i) => `
+    <div class="tm-step-item${i===firstUndone?' highlight':''}">
+      <div class="tm-step-num">${i+1}</div>
+      <div>
+        <div class="tm-step-ttl">${st.t}</div>
+        <div class="tm-step-desc">${st.d}</div>
+      </div>
+    </div>`).join('');
+
+  // Build checklist pills
+  const checksHtml = s.checks.map(c => {
+    const done = !!checks[c.id];
+    return `<div class="tm-check${done?' done':''}" onclick="toggleTMCheck('${c.id}',${cur})" id="tmchk_${c.id}">
+      <div class="tm-check-circle">${done?'✓':''}</div>
+      ${c.label}
+    </div>`;
+  }).join('');
+
+  // Right panel: pre-launch vs post-launch state
+  const rightHtml = !launched ? `
+    <div class="tm-launch">
+      <div class="tm-launch-icon">🤖</div>
+      <div class="tm-launch-title">Ready to build your AI?</div>
+      <div class="tm-launch-sub">Click below to open Teachable Machine in a new tab. Follow the steps on the left, then come back here to tick your checkpoints!</div>
+      <button class="tm-open-btn" onclick="launchTM(${cur})">
+        🚀 Open Teachable Machine <span style="font-size:1.1rem">↗</span>
+      </button>
+      <div style="font-size:.75rem;color:#b0bec5;font-weight:600">Opens in a new tab — keep this story tab open!</div>
+    </div>` : `
+    <div class="tm-launch">
+      <div class="tm-launched-info">
+        <div class="tm-launched-title">🟢 Teachable Machine is open!</div>
+        <div class="tm-launched-body">Work through the steps on the left in your Teachable Machine tab, then come back here and tick each checkpoint as you complete it.</div>
+      </div>
+      <button class="tm-reopen-btn" onclick="launchTM(${cur})">
+        ↗ Re-open Teachable Machine
+      </button>
+      <div style="width:100%">
+        <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:#1b5e20;margin-bottom:10px;text-align:left">
+          Tick off each step as you go:
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">${s.checks.map(c => {
+          const done = !!checks[c.id];
+          return `<div class="tm-check${done?' done':''}" onclick="toggleTMCheck('${c.id}',${cur})" id="tmchk2_${c.id}" style="width:100%;border-radius:12px;padding:10px 16px">
+            <div class="tm-check-circle" style="width:22px;height:22px">${done?'✓':''}</div>
+            <span style="font-size:.84rem">${c.label}</span>
+          </div>`;
+        }).join('')}</div>
+      </div>
+    </div>`;
+
+  stage.innerHTML = `
+  <div class="tm-panel">
+    <!-- TOP BAR -->
+    <div class="tm-topbar">
+      <div class="tm-topbar-left">
+        <div class="tm-prof">🤖</div>
+        <div class="tm-instr">
+          <div class="tm-instr-title">Step ${s.stepNum} — ${s.title}</div>
+          <div class="tm-instr-sub">${s.intro}</div>
+        </div>
+      </div>
+      <div class="tm-status">
+        <div class="tm-status-dot${launched?' active':''}" id="tmDot"></div>
+        <div class="tm-status-lbl" style="color:${launched?'#2e7d32':'#90a4ae'}">${launched?'TM Open in Tab':'Not Started'}</div>
+      </div>
+    </div>
+
+    <!-- PROGRESS STRIP -->
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 22px;background:#f8fff8;border-bottom:2px solid #e8f5e9;flex-wrap:wrap">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1">${checksHtml}</div>
+      <div style="font-size:.78rem;font-weight:800;color:#2e7d32;background:#e8f5e9;padding:4px 12px;border-radius:99px;white-space:nowrap">
+        <span id="tmDoneCount">${doneCount}</span> / ${s.checks.length} done
+      </div>
+    </div>
+
+    <!-- WORKSPACE: guide left, launch right -->
+    <div class="tm-workspace">
+      <div class="tm-guide">
+        <div class="tm-guide-title">📋 Step-by-Step Guide</div>
+        <div class="tm-steps-list">${stepsHtml}</div>
+      </div>
+      <div id="tmRightPanel">${rightHtml}</div>
+    </div>
+
+    <!-- GREENLINE TIP -->
+    <div class="task-gl" style="margin:16px 22px;border-radius:14px;">
+      <div class="gl-av">🤖</div>
+      <div><div class="gl-name">Prof. Greenline says</div><div class="gl-msg">${s.gl}</div></div>
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="tm-bottom">
+      <button class="btn btn-ghost" onclick="go(${cur-1})" style="padding:9px 20px">← Back</button>
+      <div class="tm-bottom-hint">
+        <span>✅</span>
+        <span id="tmDoneCount2">${doneCount}</span> / ${s.checks.length} checkpoints done
+      </div>
+      <button class="tm-continue-btn" id="tmContinueBtn" onclick="showContinueConfirm()" ${allDone?'':'disabled'}>
+        ✅ Done! Continue Story →
+      </button>
+    </div>
+  </div>`;
+
+  speakText(s.intro, 'prof');
+}
+
+function launchTM(slideIdx) {
+  tmLaunched[slideIdx] = true;
+  window.open('https://teachablemachine.withgoogle.com/train/image', '_blank');
+  // re-render to switch right panel to post-launch state
+  renderTM(SLIDES[slideIdx]);
+  speakText("Teachable Machine is now open in a new tab! Follow the steps in the guide, then come back here and tick each checkpoint.", 'prof');
+}
+
+function toggleTMCheck(id, slideIdx) {
+  if (!tmChecks[slideIdx]) tmChecks[slideIdx] = {};
+  tmChecks[slideIdx][id] = !tmChecks[slideIdx][id];
+
+  const s = SLIDES[slideIdx];
+  const checks = tmChecks[slideIdx];
+  const done = !!checks[id];
+
+  // update all instances of this check pill
+  ['tmchk_'+id, 'tmchk2_'+id].forEach(elId => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.classList.toggle('done', done);
+    const circle = el.querySelector('.tm-check-circle');
+    if (circle) circle.textContent = done ? '✓' : '';
+  });
+
+  const doneCount = s.checks.filter(c => !!checks[c.id]).length;
+  ['tmDoneCount','tmDoneCount2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = doneCount;
+  });
+
+  const allDone = doneCount === s.checks.length;
+  const btn = document.getElementById('tmContinueBtn');
+  if (btn) {
+    btn.disabled = !allDone;
+    if (allDone) speakText("Outstanding! All checkpoints complete. Click Done to continue the story!", 'prof');
+  }
+}
+
+function showContinueConfirm() {
+  const modal = document.createElement('div');
+  modal.className = 'tm-modal-backdrop';
+  modal.id = 'tmModal';
+  modal.innerHTML = `
+    <div class="tm-modal">
+      <div class="tm-modal-icon">🎉</div>
+      <div class="tm-modal-title">Amazing work, detective!</div>
+      <div class="tm-modal-sub">You've completed all the checkpoints in Teachable Machine. Ready to head back to the story and see what Max and Ray do next?</div>
+      <div class="tm-modal-btns">
+        <button class="btn btn-ghost" onclick="document.getElementById('tmModal').remove()">← Keep Working</button>
+        <button class="tm-continue-btn" onclick="document.getElementById('tmModal').remove();go(${cur+1})">Continue Story →</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  speakText("Great job! Click Continue Story when you're ready to see what happens next in Lumina City.", 'prof');
+}
+
+// ── QUIZ ──
+function renderQuiz(s) {
+  if(!qState[cur]) qState[cur]={sel:null,revealed:false};
+  const qs=qState[cur];
+  const L=['A','B','C','D'];
+  const opts=s.opts.map((o,i)=>{
+    let cls='qopt';
+    if(qs.revealed){ if(i===s.correct) cls+=' correct'; else if(i===qs.sel&&i!==s.correct) cls+=' wrong'; }
+    else if(qs.sel===i) cls+=' sel';
+    const dot=qs.revealed&&i===s.correct?'✓':qs.revealed&&i===qs.sel&&i!==s.correct?'✗':L[i];
+    return `<button class="${cls}" onclick="selOpt(${i})"><span class="qopt-dot">${dot}</span>${o}</button>`;
+  }).join('');
+  const exp=qs.revealed?`<div class="quiz-explain">✅ <strong>That's right!</strong> ${s.explain}</div>`:'';
+  const act=!qs.revealed&&qs.sel!==null
+    ?`<button class="btn btn-primary" onclick="checkQ()">Check Answer ✓</button>`
+    :qs.revealed?`<button class="btn btn-green" onclick="go(${cur+1})">Next →</button>`
+    :`<button class="btn btn-disabled" disabled>Pick an answer first</button>`;
+  stage.innerHTML = `
+  <div class="quiz-screen">
+    <div style="text-align:center"><div class="quiz-badge">${s.badge}</div></div>
+    <div class="quiz-q">${s.q}</div>
+    <div class="quiz-opts">${opts}</div>
+    ${exp}
+    <div class="quiz-btns">
+      <button class="btn btn-ghost" onclick="go(${cur-1})">← Back</button>${act}
+    </div>
+  </div>`;
+  speakText(s.q, 'narr');
+}
+function selOpt(i){if(qState[cur]?.revealed)return;if(!qState[cur])qState[cur]={sel:null,revealed:false};qState[cur].sel=i;render();}
+function checkQ(){qState[cur].revealed=true;speakText(SLIDES[cur].explain,'prof');render();}
+
+// ── END ──
+function renderEnd(){
+  stage.innerHTML=`
+  <div class="end-screen">
+    <div class="end-trophy">🏆</div>
+    <h1 class="end-h1">Mission <span>Complete!</span></h1>
+    <p class="end-sub">Max, Ray, and Prof. Greenline cracked the case — and you learned how to build a real AI image recognition model using Teachable Machine.</p>
+    <div class="end-cards">
+      <div class="end-card"><div class="end-ct">Concept Mastered</div><div class="end-cv">Image Recognition</div></div>
+      <div class="end-card"><div class="end-ct">Tool Used</div><div class="end-cv">Teachable Machine</div></div>
+      <div class="end-card"><div class="end-ct">Skills Unlocked</div><div class="end-cv">Train · Test · Deploy</div></div>
+    </div>
+    <div class="end-gl">
+      <div style="font-size:.7rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#69f0ae;margin-bottom:8px">🤖 Prof. Greenline</div>
+      <div style="font-size:.92rem;color:#b2dfdb;line-height:1.65">Now open <strong style="color:#69f0ae">teachablemachine.withgoogle.com</strong> and build YOUR own model. The world needs more AI builders — and that is exactly what you are now.</div>
+    </div>
+    <button class="btn btn-green" onclick="go(0)" style="font-size:1rem;padding:14px 38px">🔄 Play Again</button>
+  </div>`;
+  speakText("Congratulations! Mission complete! You have learned the entire pipeline of machine learning — data collection, training, testing, and deployment. Now go build your own model on Teachable Machine. Well done!", 'prof');
+}
+
+// ══════════════════════════════════════════════════
+// SCENE DECORATIONS — rich illustrated SVG overlays
+// on top of the photorealistic CSS backgrounds
+// ══════════════════════════════════════════════════
+function sceneDecor(scene) {
+
+  /* ── CITY NIGHT ── */
+  if(scene==='city') return `
+  <svg class="scene-svg" viewBox="0 0 940 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="cglow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="moonGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffde7"/><stop offset="100%" stop-color="#fff9c4"/></radialGradient>
+    </defs>
+    <!-- Moon with halo -->
+    <circle cx="810" cy="62" r="44" fill="rgba(255,253,231,0.12)" filter="url(#cglow)"/>
+    <circle cx="810" cy="62" r="34" fill="url(#moonGrad)" filter="url(#cglow)"/>
+    <circle cx="820" cy="54" r="26" fill="#10183a" opacity=".82"/>
+    <!-- Buildings — varied heights, detailed -->
+    <!-- far background (lighter) -->
+    <rect x="0"   y="230" width="48"  height="190" fill="#08102a" rx="2"/>
+    <rect x="52"  y="185" width="62"  height="235" fill="#0a1438" rx="2"/>
+    <rect x="118" y="210" width="40"  height="210" fill="#080e24" rx="2"/>
+    <rect x="162" y="155" width="74"  height="265" fill="#0c1540" rx="2"/>
+    <rect x="240" y="200" width="44"  height="220" fill="#08102a" rx="2"/>
+    <rect x="288" y="240" width="36"  height="180" fill="#060c20" rx="2"/>
+    <!-- right side -->
+    <rect x="588" y="145" width="78"  height="275" fill="#0c1540" rx="2"/>
+    <rect x="670" y="195" width="52"  height="225" fill="#08102a" rx="2"/>
+    <rect x="726" y="175" width="66"  height="245" fill="#0a1438" rx="2"/>
+    <rect x="796" y="215" width="44"  height="205" fill="#060c20" rx="2"/>
+    <rect x="844" y="240" width="96"  height="180" fill="#08102a" rx="2"/>
+    <!-- Building rooftop details -->
+    <rect x="162" y="148" width="74" height="9"  fill="#0f1c50" rx="1"/>
+    <rect x="470" y="0"   width="4"  height="80" fill="#1a2a70" rx="2"/><!-- antenna center -->
+    <circle cx="472" cy="0" r="5" fill="#ff1744" opacity=".8" filter="url(#cglow)"/>
+    <!-- Windows — various lit states -->
+    ${[...Array(42)].map((_,i)=>{
+      const cols=[10,70,170,170,200,600,680,730,800];
+      const bx=cols[i%cols.length]; const by=165+(i%7)*26;
+      const col=i%5===0?'#69f0ae':i%3===0?'#ffd600':'#5c8af0';
+      return `<rect x="${bx+(Math.floor(i/9)*14)}" y="${by}" width="9" height="13" fill="${col}" opacity="${(.15+Math.random()*.5).toFixed(2)}" rx="1"/>`;
+    }).join('')}
+    <!-- AI Eye tower center -->
+    <rect x="448" y="60" width="48" height="340" fill="#0d1840" rx="3"/>
+    <rect x="440" y="52" width="64" height="12"  fill="#0f1c50" rx="2"/>
+    <!-- eye of AI -->
+    <ellipse cx="472" cy="100" rx="22" ry="16" fill="#001a40"/>
+    <ellipse cx="472" cy="100" rx="14" ry="10" fill="#00e676" opacity=".8" filter="url(#cglow)"/>
+    <circle  cx="472" cy="100" r="6"  fill="#ffffff" opacity=".9"/>
+    <!-- scan beams from AI eye -->
+    <line x1="472" y1="116" x2="150" y2="400" stroke="#00e676" stroke-width="1.5" opacity=".14" stroke-dasharray="8,14"/>
+    <line x1="472" y1="116" x2="800" y2="400" stroke="#00e676" stroke-width="1.5" opacity=".14" stroke-dasharray="8,14"/>
+    <line x1="472" y1="116" x2="320" y2="400" stroke="#00e676" stroke-width="1"   opacity=".08" stroke-dasharray="6,12"/>
+    <line x1="472" y1="116" x2="620" y2="400" stroke="#00e676" stroke-width="1"   opacity=".08" stroke-dasharray="6,12"/>
+    <!-- street level glow -->
+    <rect x="0" y="388" width="940" height="32" fill="rgba(255,100,0,.18)"/>
+    <rect x="0" y="400" width="940" height="20" fill="#050810"/>
+    <!-- Street lamps -->
+    <line x1="355" y1="300" x2="355" y2="400" stroke="#8a7040" stroke-width="4"/>
+    <ellipse cx="355" cy="295" rx="22" ry="7" fill="#ffd600" opacity=".75" filter="url(#cglow)"/>
+    <line x1="585" y1="300" x2="585" y2="400" stroke="#8a7040" stroke-width="4"/>
+    <ellipse cx="585" cy="295" rx="22" ry="7" fill="#ffd600" opacity=".75" filter="url(#cglow)"/>
+  </svg>`;
+
+  /* ── SCHOOL ── */
+  if(scene==='school') return `
+  <svg class="scene-svg" viewBox="0 0 940 380" xmlns="http://www.w3.org/2000/svg">
+    <defs><filter id="sglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <!-- Classroom back wall & windows -->
+    <rect x="820" y="20" width="100" height="170" fill="#b3e5fc" rx="6" stroke="#bdbdbd" stroke-width="3"/>
+    <line x1="870" y1="20" x2="870" y2="190" stroke="#bdbdbd" stroke-width="2"/>
+    <line x1="820" y1="105" x2="920" y2="105" stroke="#bdbdbd" stroke-width="2"/>
+    <!-- Sun through window -->
+    <rect x="823" y="23" width="44" height="80" fill="rgba(255,236,150,0.55)" rx="2"/>
+    <rect x="873" y="23" width="44" height="80" fill="rgba(255,236,150,0.3)" rx="2"/>
+    <!-- Sunbeam on floor -->
+    <path d="M830 190 L910 190 L940 340 L800 340 Z" fill="rgba(255,230,120,0.12)"/>
+    <!-- Chalkboard / smartboard -->
+    <rect x="200" y="20" width="480" height="215" fill="#1e4620" rx="10" stroke="#2e7d32" stroke-width="3"/>
+    <rect x="210" y="30" width="460" height="195" fill="#2e6b30" rx="7"/>
+    <!-- chalk-style diagram -->
+    <text x="450" y="65" text-anchor="middle" fill="#c8e6c9" font-size="16" font-family="Fredoka One,cursive" opacity=".9">AI VISION — HOW MACHINES SEE</text>
+    <!-- pipeline diagram -->
+    <rect x="235" y="82" width="78" height="52" fill="none" stroke="#a5d6a7" stroke-width="1.5" stroke-dasharray="4,3" rx="6"/>
+    <text x="274" y="110" text-anchor="middle" fill="#a5d6a7" font-size="24">📷</text>
+    <text x="274" y="126" text-anchor="middle" fill="#a5d6a7" font-size="8" font-family="monospace">CAMERA</text>
+    <line x1="314" y1="108" x2="340" y2="108" stroke="#69f0ae" stroke-width="2" marker-end="url(#arrs)"/>
+    <rect x="340" y="82" width="78" height="52" fill="none" stroke="#82b1ff" stroke-width="1.5" stroke-dasharray="4,3" rx="6"/>
+    <text x="379" y="110" text-anchor="middle" fill="#82b1ff" font-size="24">🧠</text>
+    <text x="379" y="126" text-anchor="middle" fill="#82b1ff" font-size="8" font-family="monospace">AI MODEL</text>
+    <line x1="419" y1="108" x2="445" y2="108" stroke="#69f0ae" stroke-width="2" marker-end="url(#arrs)"/>
+    <rect x="445" y="82" width="78" height="52" fill="none" stroke="#ffd600" stroke-width="1.5" stroke-dasharray="4,3" rx="6"/>
+    <text x="484" y="110" text-anchor="middle" fill="#ffd600" font-size="24">🏷️</text>
+    <text x="484" y="126" text-anchor="middle" fill="#ffd600" font-size="8" font-family="monospace">CLASSIFY</text>
+    <line x1="524" y1="108" x2="550" y2="108" stroke="#69f0ae" stroke-width="2" marker-end="url(#arrs)"/>
+    <rect x="550" y="82" width="78" height="52" fill="none" stroke="#ff8a65" stroke-width="1.5" stroke-dasharray="4,3" rx="6"/>
+    <text x="589" y="110" text-anchor="middle" fill="#ff8a65" font-size="24">✅</text>
+    <text x="589" y="126" text-anchor="middle" fill="#ff8a65" font-size="8" font-family="monospace">RESULT</text>
+    <defs><marker id="arrs" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#69f0ae"/></marker></defs>
+    <!-- chalk label line 2 -->
+    <text x="450" y="165" text-anchor="middle" fill="#c8e6c9" font-size="11" font-family="monospace" opacity=".7">Training Data → Model Learns → Identifies New Objects</text>
+    <text x="450" y="182" text-anchor="middle" fill="#a5d6a7" font-size="11" font-family="monospace" opacity=".6">Teachable Machine makes this easy for everyone!</text>
+    <!-- Chalk tray -->
+    <rect x="200" y="235" width="480" height="10" fill="#1b5e20" rx="2"/>
+    <rect x="250" y="237" width="18" height="6" fill="#fafafa" rx="2"/>
+    <rect x="276" y="237" width="18" height="6" fill="#fff176" rx="2"/>
+    <!-- Teacher desk -->
+    <rect x="170" y="270" width="220" height="18" fill="#6d4c41" rx="4"/>
+    <rect x="188" y="288" width="12" height="58" fill="#5d4037" rx="2"/>
+    <rect x="362" y="288" width="12" height="58" fill="#5d4037" rx="2"/>
+    <!-- laptop on desk -->
+    <rect x="220" y="225" width="120" height="50" fill="#263238" rx="4" stroke="#00e676" stroke-width="1.5"/>
+    <rect x="213" y="273" width="134" height="8"  fill="#1a2327" rx="2"/>
+    ${[...Array(4)].map((_,i)=>`<rect x="230" y="${232+i*9}" width="${15+Math.random()*65|0}" height="5" fill="${i%2?'#69f0ae':'#448aff'}" opacity="${.3+Math.random()*.35}" rx="2"/>`).join('')}
+    <!-- bookshelf right -->
+    <rect x="680" y="60" width="120" height="250" fill="#4e342e" rx="4"/>
+    <rect x="688" y="68" width="104" height="238" fill="#3e2723" rx="2"/>
+    ${[...Array(8)].map((_,i)=>`<rect x="${692+i*13}" y="${76}" width="10" height="${55+Math.random()*55|0}" fill="${['#e53935','#1e88e5','#43a047','#8e24aa','#f57c00','#00897b','#e91e63','#fdd835'][i]}" rx="2" opacity=".9"/>`).join('')}
+    <!-- Floor tiles -->
+    <rect x="0" y="348" width="940" height="32" fill="#e8d8b0"/>
+    ${[...Array(10)].map((_,i)=>`<rect x="${i*94}" y="348" width="93" height="32" fill="none" stroke="#d4c090" stroke-width="1.5"/>`).join('')}
+    <!-- Banner across top -->
+    <rect x="0" y="0" width="940" height="22" fill="#ffd600"/>
+    <text x="470" y="16" text-anchor="middle" fill="#1a237e" font-size="12" font-family="Fredoka One,cursive">🎓  AI INNOVATION LAB — LUMINA SCHOOL  🎓</text>
+  </svg>`;
+
+  /* ── LAB ── */
+  if(scene==='lab') return `
+  <svg class="scene-svg" viewBox="0 0 940 400" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="lglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="lsoft"><feGaussianBlur stdDeviation="2"/></filter>
+    </defs>
+    <!-- Ceiling light strips -->
+    <rect x="200" y="0" width="540" height="6" fill="rgba(0,230,118,0.5)" filter="url(#lglow)"/>
+    <rect x="200" y="0" width="540" height="3" fill="rgba(200,255,230,0.9)"/>
+    <!-- light cone from ceiling -->
+    <path d="M300 6 L200 280 L400 280 Z" fill="rgba(0,200,100,0.04)"/>
+    <path d="M640 6 L540 280 L740 280 Z" fill="rgba(0,200,100,0.04)"/>
+    <!-- Server racks right wall -->
+    <rect x="748" y="50" width="60" height="290" fill="#001a10" rx="6" stroke="#00401c" stroke-width="2"/>
+    <rect x="818" y="60" width="60" height="280" fill="#001a10" rx="6" stroke="#00401c" stroke-width="2"/>
+    ${[...Array(8)].map((_,i)=>`
+      <rect x="754" y="${62+i*28}" width="48" height="20" fill="#000d06" rx="3"/>
+      <circle cx="764" cy="${72+i*28}" r="5" fill="${['#00e676','#448aff','#ff6d00','#00e676','#69f0ae','#ffd600','#00bcd4','#ff4081'][i]}" opacity=".9" filter="url(#lglow)"/>
+      <rect x="776" y="${67+i*28}" width="${10+Math.random()*28|0}" height="8" fill="${i%2?'#00e676':'#448aff'}" opacity=".3" rx="2"/>
+    `).join('')}
+    ${[...Array(8)].map((_,i)=>`
+      <rect x="824" y="${72+i*28}" width="48" height="20" fill="#000d06" rx="3"/>
+      <circle cx="834" cy="${82+i*28}" r="5" fill="${['#ff4081','#00bcd4','#ffd600','#00e676','#448aff','#ff6d00','#69f0ae','#00e676'][i]}" opacity=".85" filter="url(#lglow)"/>
+    `).join('')}
+    <!-- Main screen: Teachable Machine UI -->
+    <rect x="90"  y="45" width="420" height="265" fill="#001a10" rx="10" stroke="#00e676" stroke-width="2" opacity=".92" filter="url(#lglow)"/>
+    <rect x="90"  y="45" width="420" height="34"  fill="#004d2e" rx="10"/>
+    <rect x="90"  y="67" width="420" height="12"  fill="#004d2e"/>
+    <circle cx="108" cy="62" r="5" fill="#ff5f57"/><circle cx="124" cy="62" r="5" fill="#febc2e"/><circle cx="140" cy="62" r="5" fill="#28c840"/>
+    <text x="300" y="64" text-anchor="middle" fill="#69f0ae" font-size="10" font-family="monospace">teachablemachine.withgoogle.com</text>
+    ${[['Vase','#00e676',0],['Crown','#448aff',1],['Tablet','#ff8a65',2]].map(([lbl,col,i])=>`
+      <rect x="${104+i*128}" y="88" width="110" height="148" fill="#000d06" rx="6" stroke="${col}" stroke-width="1" opacity=".75"/>
+      <text x="${159+i*128}" y="104" text-anchor="middle" fill="${col}" font-size="9" font-family="Fredoka One,cursive">${lbl}</text>
+      <rect x="110+${i*128}" y="110" width="98" height="66" fill="#001a0d" rx="3"/>
+      <text x="${159+i*128}" y="148" text-anchor="middle" font-size="26" opacity=".85">${['🏺','👑','🪨'][i]}</text>
+      <rect x="${110+i*128}" y="186" width="98" height="10" fill="#001a0d" rx="3"/>
+      <rect x="${110+i*128}" y="186" width="${[76,64,82][i]}" height="10" fill="${col}" rx="3" opacity=".8"/>
+      <text x="${159+i*128}" y="214" text-anchor="middle" fill="${col}" font-size="8" font-family="monospace">${[80,65,72][i]} imgs</text>
+    `).join('')}
+    <rect x="100" y="244" width="400" height="24" fill="#003820" rx="4" opacity=".85"/>
+    <text x="105" y="261" fill="#69f0ae" font-size="10" font-family="monospace">▶ ACCURACY: 94.2%  ████████████████████░░░</text>
+    <rect x="100" y="272" width="400" height="28" fill="#004d2e" rx="4" opacity=".7"/>
+    <text x="300" y="291" text-anchor="middle" fill="#ffffff" font-size="11" font-family="Fredoka One,cursive">EXPORT MODEL →</text>
+    <!-- Large flask left glow -->
+    <ellipse cx="50" cy="348" rx="36" ry="14" fill="#001a10" opacity=".9"/>
+    <rect x="34"  y="268" width="32" height="80" fill="#002a14" rx="3"/>
+    <ellipse cx="50" cy="264" rx="20" ry="9" fill="#002a14"/>
+    <ellipse cx="50" cy="330" rx="28" ry="24" fill="#002a14"/>
+    <ellipse cx="50" cy="330" rx="18" ry="16" fill="#00e676" opacity=".18" filter="url(#lglow)"/>
+    <ellipse cx="50" cy="330" rx="10" ry="9"  fill="#00e676" opacity=".08"/>
+    <!-- second small flask -->
+    <ellipse cx="662" cy="360" rx="24" ry="10" fill="#001a10" opacity=".9"/>
+    <rect x="650" y="298" width="24" height="62" fill="#002a14" rx="2"/>
+    <ellipse cx="662" cy="295" rx="14" ry="6" fill="#002a14"/>
+    <ellipse cx="662" cy="344" rx="20" ry="18" fill="#002a14"/>
+    <ellipse cx="662" cy="344" rx="12" ry="11" fill="#448aff" opacity=".2" filter="url(#lglow)"/>
+    <!-- floating data particles -->
+    ${[...Array(16)].map(()=>`<circle cx="${480+Math.random()*200|0}" cy="${60+Math.random()*280|0}" r="${(Math.random()*3+1).toFixed(1)}" fill="${Math.random()>.5?'#00e676':'#448aff'}" opacity="${(Math.random()*.4+.15).toFixed(2)}" filter="url(#lsoft)"/>`).join('')}
+    <!-- floor -->
+    <rect x="0" y="370" width="940" height="30" fill="#001510"/>
+    ${[...Array(12)].map((_,i)=>`<line x1="${i*80}" y1="370" x2="${i*80+40}" y2="370" stroke="#00e676" stroke-width=".6" opacity=".12"/>`).join('')}
+  </svg>`;
+
+  /* ── MUSEUM ── */
+  if(scene==='museum') return `
+  <svg class="scene-svg" viewBox="0 0 940 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="mglow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="mspot"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="spot1" cx="25%" cy="0%" r="55%"><stop offset="0%" stop-color="rgba(255,220,120,0.7)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
+      <radialGradient id="spot2" cx="75%" cy="0%" r="55%"><stop offset="0%" stop-color="rgba(255,220,120,0.7)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
+    </defs>
+    <!-- Spotlight cones from ceiling -->
+    <path d="M230 0 L100 380 L360 380 Z" fill="url(#spot1)" opacity=".35"/>
+    <path d="M700 0 L580 380 L820 380 Z" fill="url(#spot2)" opacity=".35"/>
+    <!-- Back wall with stone pattern -->
+    ${[...Array(6)].map((_,i)=>`<rect x="${i*160}" y="0" width="158" height="390" fill="rgba(0,0,0,${(i%2*.04).toFixed(2)})"/>` ).join('')}
+    <!-- Wall moulding top -->
+    <rect x="0" y="0"  width="940" height="28" fill="rgba(180,130,60,0.4)"/>
+    <rect x="0" y="28" width="940" height="6"  fill="rgba(140,100,40,0.3)"/>
+    <!-- Corinthian Columns -->
+    ${[130,810].map(x=>`
+      <rect x="${x-22}" y="34" width="44" height="330" fill="rgba(180,140,60,0.45)" rx="3"/>
+      <!-- column flutes -->
+      ${[...Array(4)].map((_,k)=>`<line x1="${x-16+k*10}" y1="34" x2="${x-16+k*10}" y2="364" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>`).join('')}
+      <!-- capital -->
+      <rect x="${x-30}" y="26" width="60" height="12" fill="rgba(200,160,70,0.5)" rx="3"/>
+      <rect x="${x-36}" y="18" width="72" height="10" fill="rgba(190,150,60,0.55)" rx="2"/>
+      <!-- base -->
+      <rect x="${x-28}" y="362" width="56" height="12" fill="rgba(180,140,50,0.5)" rx="2"/>
+      <rect x="${x-34}" y="372" width="68" height="8"  fill="rgba(170,130,45,0.55)" rx="2"/>
+    `).join('')}
+    <!-- Arched entrance top center -->
+    <path d="M365 0 Q470 -55 575 0 L575 60 L365 60 Z" fill="rgba(255,200,100,0.25)"/>
+    <path d="M365 0 Q470 -55 575 0" fill="none" stroke="rgba(200,160,60,0.6)" stroke-width="5"/>
+    <!-- Paintings on wall -->
+    <rect x="185" y="52" width="110" height="88" fill="rgba(200,160,60,0.5)" rx="5" stroke="rgba(180,140,50,0.7)" stroke-width="4"/>
+    <rect x="192" y="59" width="96" height="74" fill="#d4a060" opacity=".7" rx="2"/>
+    <text x="240" y="102" text-anchor="middle" font-size="36" opacity=".7">🌆</text>
+    <rect x="640" y="52" width="110" height="88" fill="rgba(200,160,60,0.5)" rx="5" stroke="rgba(180,140,50,0.7)" stroke-width="4"/>
+    <rect x="647" y="59" width="96" height="74" fill="#c49050" opacity=".7" rx="2"/>
+    <text x="695" y="102" text-anchor="middle" font-size="36" opacity=".7">🏛️</text>
+    <!-- Exhibit pedestals with artifacts -->
+    <!-- Vase pedestal -->
+    <rect x="185" y="262" width="100" height="100" fill="rgba(130,90,40,0.8)" rx="6" stroke="rgba(160,120,55,0.6)" stroke-width="2"/>
+    <rect x="180" y="252" width="110" height="16"  fill="rgba(150,110,50,0.9)" rx="4"/>
+    <text x="235" y="244" text-anchor="middle" font-size="46" filter="url(#mglow)">🏺</text>
+    <text x="235" y="388" text-anchor="middle" fill="rgba(255,220,150,0.7)" font-size="9" font-family="monospace">ANCIENT VASE</text>
+    <!-- Crown pedestal -->
+    <rect x="415" y="248" width="110" height="114" fill="rgba(130,90,40,0.8)" rx="6" stroke="rgba(160,120,55,0.6)" stroke-width="2"/>
+    <rect x="408" y="238" width="124" height="16"  fill="rgba(150,110,50,0.9)" rx="4"/>
+    <text x="470" y="230" text-anchor="middle" font-size="46" filter="url(#mglow)">👑</text>
+    <text x="470" y="388" text-anchor="middle" fill="rgba(255,220,150,0.7)" font-size="9" font-family="monospace">GOLDEN CROWN</text>
+    <!-- Tablet pedestal -->
+    <rect x="648" y="268" width="100" height="94"  fill="rgba(130,90,40,0.8)" rx="6" stroke="rgba(160,120,55,0.6)" stroke-width="2"/>
+    <rect x="642" y="258" width="112" height="16"  fill="rgba(150,110,50,0.9)" rx="4"/>
+    <text x="698" y="250" text-anchor="middle" font-size="46" filter="url(#mglow)">🪨</text>
+    <text x="698" y="388" text-anchor="middle" fill="rgba(255,220,150,0.7)" font-size="9" font-family="monospace">STONE TABLET</text>
+    <!-- Broken CCTV cameras -->
+    <text x="350" y="32" text-anchor="middle" font-size="20" opacity=".9">📵</text>
+    <text x="590" y="32" text-anchor="middle" font-size="20" opacity=".9">📵</text>
+    <text x="470" y="26" text-anchor="middle" fill="#ff1744" font-size="10" font-family="monospace" font-weight="bold">⚠  SECURITY OFFLINE  ⚠</text>
+    <!-- Red alert lights flashing -->
+    <circle cx="80"  cy="18" r="10" fill="#ff1744" opacity=".75" filter="url(#mglow)"/>
+    <circle cx="860" cy="18" r="10" fill="#ff1744" opacity=".75" filter="url(#mglow)"/>
+    <!-- Marble floor -->
+    <rect x="0" y="380" width="940" height="40" fill="rgba(240,220,180,0.5)"/>
+    ${[...Array(6)].map((_,i)=>`<rect x="${i*157}" y="380" width="156" height="40" fill="none" stroke="rgba(200,180,140,.4)" stroke-width="2"/>`).join('')}
+    <!-- Floor reflection shimmer -->
+    <rect x="0" y="380" width="940" height="12" fill="rgba(255,230,150,0.12)"/>
+  </svg>`;
+
+  /* ── TEACHABLE MACHINE ── */
+  if(scene==='tm') return `
+  <svg class="scene-svg" viewBox="0 0 940 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="tglow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="card-shadow"><feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="rgba(41,121,255,0.15)"/></filter>
+      <linearGradient id="tbtn" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00c853"/><stop offset="100%" stop-color="#1de9b6"/></linearGradient>
+    </defs>
+    <!-- Desk surface background -->
+    <rect x="0" y="300" width="940" height="80" fill="rgba(180,160,120,0.3)" rx="0"/>
+    <!-- Big browser window -->
+    <rect x="50" y="18" width="840" height="320" fill="rgba(255,255,255,0.96)" rx="18" filter="url(#card-shadow)" stroke="rgba(200,210,255,0.8)" stroke-width="2"/>
+    <!-- Chrome titlebar -->
+    <rect x="50" y="18" width="840" height="44" fill="#f1f3f8" rx="18"/>
+    <rect x="50" y="50" width="840" height="12" fill="#f1f3f8"/>
+    <!-- Traffic lights -->
+    <circle cx="76"  cy="40" r="7" fill="#ff5f57"/><circle cx="98"  cy="40" r="7" fill="#febc2e"/><circle cx="120" cy="40" r="7" fill="#28c840"/>
+    <!-- URL bar -->
+    <rect x="165" y="29" width="440" height="24" fill="#e8ecff" rx="12"/>
+    <text x="385" y="46" text-anchor="middle" fill="#5c6bc0" font-size="11" font-family="monospace">🔒  teachablemachine.withgoogle.com</text>
+    <!-- Accuracy badge -->
+    <rect x="766" y="29" width="110" height="24" fill="#e8f5e9" rx="12" stroke="#a5d6a7" stroke-width="1.5"/>
+    <text x="821" y="46" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="bold" font-family="monospace">94.2% ✓</text>
+    <!-- TM header inside page -->
+    <text x="470" y="90" text-anchor="middle" fill="#1a237e" font-size="17" font-family="Fredoka One,cursive">Teachable Machine — Image Project</text>
+    <text x="470" y="110" text-anchor="middle" fill="#7986cb" font-size="10" font-family="monospace">Train a computer to recognise images, sounds, and poses.</text>
+    <!-- 3 class columns -->
+    ${[['Vase 🏺','#00c853','#e8f5e9','#c8e6c9','#a5d6a7',0],['Crown 👑','#2979ff','#e3f2fd','#bbdefb','#90caf9',1],['Tablet 🪨','#e65100','#fff3e0','#ffe0b2','#ffcc80',2]].map(([lbl,col,bg,brd,brd2,i])=>`
+      <rect x="${95+i*260}" y="122" width="220" height="185" fill="${bg}" rx="14" stroke="${brd}" stroke-width="2.5" filter="url(#card-shadow)"/>
+      <text x="${205+i*260}" y="148" text-anchor="middle" fill="${col}" font-size="14" font-family="Fredoka One,cursive">${lbl}</text>
+      <!-- sample bar -->
+      <rect x="${108+i*260}" y="158" width="194" height="12" fill="${brd}" rx="4"/>
+      <rect x="${108+i*260}" y="158" width="${[154,138,164][i]}" height="12" fill="${col}" rx="4" opacity=".85"/>
+      <text x="${205+i*260}" y="186" text-anchor="middle" fill="${col}" font-size="11" font-family="monospace" font-weight="bold">${[80,65,72][i]} samples ✓</text>
+      <!-- mini image grid -->
+      ${[...Array(6)].map((_,j)=>`
+        <rect x="${108+j%3*60+i*260}" y="${196+Math.floor(j/3)*44}" width="53" height="38" fill="${brd2}" rx="5" stroke="${col}" stroke-width="1.5"/>
+        <text x="${134+j%3*60+i*260}" y="${222+Math.floor(j/3)*44}" text-anchor="middle" font-size="18" opacity=".7">${['🏺','👑','🪨'][i]}</text>
+      `).join('')}
+    `).join('')}
+    <!-- TRAIN button prominent -->
+    <rect x="338" y="320" width="264" height="48" fill="url(#tbtn)" rx="24" filter="url(#tglow)"/>
+    <text x="470" y="350" text-anchor="middle" fill="#fff" font-size="16" font-family="Fredoka One,cursive">▶  Train Model</text>
+    <!-- progress bar below button hint -->
+    <rect x="95" y="310" width="750" height="6" fill="#e8eaf6" rx="3"/>
+    <rect x="95" y="310" width="705" height="6" fill="url(#tbtn)" rx="3" opacity=".6"/>
+    <text x="470" y="308" text-anchor="middle" fill="#9e9e9e" font-size="9" font-family="monospace">Training: 94%...</text>
+  </svg>`;
+
+  return '';
+}
+
+// ── TYPE ANIMATION ──
+function typeText(id, text, color) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  const plain = text.replace(/<[^>]+>/g,'');
+  el.innerHTML='';
+  let i=0;
+  const cr=document.createElement('span');
+  cr.className='cursor'; cr.style.background=color||'#2979ff';
+  el.appendChild(cr);
+  const iv=setInterval(()=>{
+    if(i<plain.length){el.insertBefore(document.createTextNode(plain[i]),cr);i++;}
+    else{cr.remove();clearInterval(iv);}
+  },15);
+}
+
+// ── NAV ──
+function go(n){
+  if(n<0||n>=SLIDES.length)return;
+  cur=n; render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='Enter') go(cur+1);
+  if(e.key==='ArrowLeft') go(cur-1);
+});
+
+// init
+render();
+</script>
+</body>
+</html>
